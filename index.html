@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitação de Coleta</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a56db;
+            --primary-dark: #1040a0;
+            --primary-light: #e8f0fe;
+            --accent: #f59e0b;
+            --success: #059669;
+            --danger: #dc2626;
+            --surface: #ffffff;
+            --surface-2: #f4f6fb;
+            --surface-3: #e8edf7;
+            --text: #111827;
+            --text-2: #374151;
+            --text-3: #6b7280;
+            --border: #d1d5db;
+            --border-focus: #1a56db;
+            --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(26,86,219,0.08);
+            --shadow-lg: 0 8px 32px rgba(26,86,219,0.12);
+            --radius: 10px;
+            --radius-sm: 6px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background: var(--surface-2);
+            font-family: 'IBM Plex Sans', sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ── Header ── */
+        .app-header {
+            background: var(--primary);
+            background-image: linear-gradient(135deg, #1040a0 0%, #1a56db 60%, #2563eb 100%);
+            color: white;
+            padding: 22px 32px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 4px 24px rgba(26,86,219,0.25);
+        }
+        .app-header .icon-wrap {
+            width: 48px; height: 48px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 12px;
+            display: grid; place-items: center;
+            font-size: 22px;
+        }
+        .app-header h1 {
+            font-size: 1.45rem;
+            font-weight: 700;
+            margin: 0;
+            letter-spacing: -0.3px;
+        }
+        .app-header p { margin: 0; opacity: .75; font-size: .85rem; }
+
+        /* ── Layout ── */
+        .main-wrap {
+            max-width: 1120px;
+            margin: 32px auto;
+            padding: 0 20px 60px;
+        }
+
+        /* ── Card ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+        .card-header-custom {
+            background: var(--surface-2);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 22px;
+            font-weight: 600;
+            font-size: .9rem;
+            color: var(--text-2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-header-custom i { color: var(--primary); }
+
+        /* ── Tabs ── */
+        .tab-nav {
+            display: flex;
+            gap: 0;
+            border-bottom: 2px solid var(--border);
+            background: var(--surface-2);
+            padding: 0 22px;
+        }
+        .tab-btn {
+            padding: 13px 20px;
+            font-size: .88rem;
+            font-weight: 500;
+            color: var(--text-3);
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            cursor: pointer;
+            transition: all .18s;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .tab-btn:hover { color: var(--primary); }
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            font-weight: 600;
+        }
+        .tab-pane { display: none; padding: 28px 22px; }
+        .tab-pane.active { display: block; }
+
+        /* ── Form fields ── */
+        .form-label {
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--text-2);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+        .form-control, .form-select {
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: .92rem;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 9px 13px;
+            color: var(--text);
+            background: var(--surface);
+            transition: border-color .15s, box-shadow .15s;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(26,86,219,.12);
+            outline: none;
+        }
+        .form-control.readonly-field {
+            background: var(--surface-2);
+            color: var(--text-3);
+            cursor: not-allowed;
+        }
+        .form-control::placeholder { color: var(--border); }
+
+        /* ── Section labels ── */
+        .section-title {
+            font-size: .75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary);
+            border-left: 3px solid var(--primary);
+            padding-left: 10px;
+            margin: 22px 0 14px;
+        }
+
+        /* ── Dimension radio cards ── */
+        .dim-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        .dim-card {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: .88rem;
+            font-weight: 500;
+            color: var(--text-2);
+            transition: all .18s;
+            background: var(--surface);
+        }
+        .dim-card input[type="radio"] { display: none; }
+        .dim-card:has(input:checked) {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        .dim-card .dim-icon {
+            width: 28px; height: 28px;
+            background: var(--surface-3);
+            border-radius: 5px;
+            display: grid; place-items: center;
+            font-size: 13px;
+        }
+        .dim-card:has(input:checked) .dim-icon {
+            background: rgba(26,86,219,.15);
+        }
+
+        /* ── Buttons ── */
+        .btn {
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-weight: 600;
+            font-size: .85rem;
+            padding: 10px 18px;
+            border-radius: var(--radius-sm);
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all .18s;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(26,86,219,.3); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #047857; transform: translateY(-1px); }
+        .btn-secondary { background: var(--surface-3); color: var(--text-2); border: 1.5px solid var(--border); }
+        .btn-secondary:hover { background: var(--border); }
+        .btn-warning { background: var(--accent); color: white; }
+        .btn-warning:hover { background: #d97706; }
+        .btn-info { background: #0ea5e9; color: white; }
+        .btn-info:hover { background: #0284c7; }
+        .btn-danger-soft { background: #fee2e2; color: var(--danger); border: 1.5px solid #fca5a5; }
+        .btn-danger-soft:hover { background: #fca5a5; }
+        .btn-sm { padding: 6px 12px; font-size: .8rem; }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* ── XML Client Groups ── */
+        .client-group {
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 18px;
+            overflow: hidden;
+            transition: box-shadow .2s;
+        }
+        .client-group:hover { box-shadow: var(--shadow); }
+        .client-group-header {
+            background: var(--surface-2);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+        }
+        .client-group-header .client-name {
+            font-weight: 700;
+            font-size: .9rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .client-group-header .client-meta {
+            font-size: .78rem;
+            color: var(--text-3);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .client-group-body { padding: 14px 16px; }
+
+        /* ── Note items ── */
+        .note-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            margin-bottom: 8px;
+            transition: all .15s;
+        }
+        .note-item:hover { border-color: var(--primary); background: var(--primary-light); }
+        .note-item .note-info { flex: 1; }
+        .note-item .note-num {
+            font-weight: 700;
+            font-size: .88rem;
+            font-family: 'IBM Plex Mono', monospace;
+            color: var(--primary);
+        }
+        .note-item .note-details {
+            font-size: .78rem;
+            color: var(--text-3);
+            margin-top: 2px;
+            display: flex;
+            gap: 14px;
+        }
+        .note-item .note-details span { display: flex; align-items: center; gap: 4px; }
+        .note-remove {
+            color: var(--danger);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: background .15s;
+        }
+        .note-remove:hover { background: #fee2e2; }
+
+        /* ── Totals box ── */
+        .totals-box {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border: 1.5px solid #bfdbfe;
+            border-radius: var(--radius);
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+        .totals-box .totals-title {
+            font-weight: 700;
+            color: var(--primary-dark);
+            font-size: .9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .totals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+        }
+        .total-card {
+            background: white;
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #dbeafe;
+        }
+        .total-card .t-label { font-size: .73rem; color: var(--text-3); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+        .total-card .t-value { font-size: 1.4rem; font-weight: 700; color: var(--primary); font-family: 'IBM Plex Mono', monospace; }
+        .total-card .t-unit { font-size: .72rem; color: var(--text-3); }
+
+        /* ── Destination selector ── */
+        .dest-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .dest-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all .15s;
+            background: var(--surface);
+        }
+        .dest-option input[type="radio"] { display: none; }
+        .dest-option:has(input:checked) {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+        .dest-option .dest-check {
+            width: 18px; height: 18px;
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            display: grid; place-items: center;
+            flex-shrink: 0;
+            transition: all .15s;
+        }
+        .dest-option:has(input:checked) .dest-check {
+            border-color: var(--primary);
+            background: var(--primary);
+        }
+        .dest-option:has(input:checked) .dest-check::after {
+            content: '';
+            width: 6px; height: 6px;
+            background: white;
+            border-radius: 50%;
+        }
+        .dest-option .dest-cnpj {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: .85rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .dest-option .dest-name { font-size: .78rem; color: var(--text-3); }
+
+        /* ── Badge ── */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 9px;
+            border-radius: 20px;
+            font-size: .72rem;
+            font-weight: 700;
+        }
+        .badge-blue { background: #dbeafe; color: var(--primary); }
+        .badge-green { background: #d1fae5; color: #065f46; }
+        .badge-amber { background: #fef3c7; color: #92400e; }
+
+        /* ── Alert ── */
+        .alert {
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            font-size: .87rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+        .alert-warning { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+        .alert-success { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+
+        /* ── Composed load panel ── */
+        .composed-load {
+            background: var(--surface-2);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+        .composed-load .cl-title {
+            font-weight: 700;
+            font-size: .9rem;
+            color: var(--text-2);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .cl-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--border);
+            font-size: .87rem;
+        }
+        .cl-row:last-child { border-bottom: none; }
+        .cl-row .cl-key { color: var(--text-3); }
+        .cl-row .cl-val { font-weight: 600; color: var(--text); font-family: 'IBM Plex Mono', monospace; font-size: .85rem; }
+        .cl-total-row {
+            background: var(--primary-light);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: .88rem;
+        }
+        .cl-total-row .cl-total-key { font-weight: 700; color: var(--primary-dark); }
+        .cl-total-row .cl-total-val { font-weight: 700; color: var(--primary); font-family: 'IBM Plex Mono', monospace; }
+
+        /* ── Upload area ── */
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 32px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .2s;
+            background: var(--surface);
+        }
+        .upload-area:hover, .upload-area.drag-over {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+        .upload-area .upload-icon { font-size: 2.5rem; color: var(--primary); margin-bottom: 10px; opacity: .7; }
+        .upload-area p { margin: 0; color: var(--text-3); font-size: .88rem; }
+        .upload-area strong { color: var(--primary); }
+        .upload-area input[type="file"] { display: none; }
+
+        /* ── WhatsApp Modal ── */
+        .modal-overlay {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,.45);
+            z-index: 1000;
+            place-items: center;
+        }
+        .modal-overlay.show { display: grid; }
+        .modal-box {
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            width: min(640px, 95vw);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-header h5 { margin: 0; font-size: 1rem; font-weight: 700; color: var(--text); }
+        .modal-body { padding: 22px; }
+        .modal-footer { padding: 16px 22px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+        .modal-close { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-3); }
+        .modal-close:hover { color: var(--text); }
+
+        .wa-preview {
+            background: #e7fce4;
+            border: 1px solid #c3e8c0;
+            border-radius: 10px;
+            padding: 18px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: .82rem;
+            white-space: pre-wrap;
+            line-height: 1.65;
+            color: #1a2e1a;
+            max-height: 420px;
+            overflow-y: auto;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 640px) {
+            .app-header { padding: 16px; }
+            .main-wrap { margin: 16px auto; padding: 0 12px 40px; }
+            .tab-pane { padding: 18px 14px; }
+            .btn-row { justify-content: stretch; }
+            .btn-row .btn { flex: 1; justify-content: center; }
+        }
+
+        /* ── Animations ── */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        .fade-in { animation: fadeIn .25s ease both; }
+
+        /* ── Step badges ── */
+        .step-badge {
+            width: 24px; height: 24px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            font-size: .72rem;
+            font-weight: 700;
+            display: inline-grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+
+<header class="app-header">
+    <div class="icon-wrap"><i class="fas fa-truck-loading"></i></div>
+    <div>
+        <h1>Solicitação de Coleta</h1>
+        <p>Florio Alimentos — Sistema de Geração de Solicitações</p>
+    </div>
+</header>
+
+<div class="main-wrap">
+
+    <!-- ═══════════════════════ CARD XML ═══════════════════════ -->
+    <div class="card">
+        <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab('xml', this)">
+                <i class="fas fa-file-import"></i> Importar XML
+            </button>
+            <button class="tab-btn" onclick="switchTab('manual', this)">
+                <i class="fas fa-edit"></i> Preenchimento Manual
+            </button>
+        </div>
+
+        <!-- ─── ABA XML ─── -->
+        <div class="tab-pane active" id="tab-xml">
+
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle" style="margin-top:2px;flex-shrink:0"></i>
+                <span>Importe XMLs de <strong>um ou mais clientes</strong>. O sistema agrupará por remetente e você escolherá o CNPJ destino desejado. Os volumes de todos os XMLs serão somados automaticamente na composição da carga.</span>
+            </div>
+
+            <!-- Upload -->
+            <div class="section-title"><span class="step-badge">1</span> &nbsp;Selecionar Arquivos</div>
+
+            <div class="upload-area" id="uploadArea" onclick="document.getElementById('arquivoXML').click()">
+                <input type="file" id="arquivoXML" accept=".xml" multiple onchange="processarXMLs(this.files)">
+                <div class="upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                <p><strong>Clique para selecionar</strong> ou arraste os arquivos aqui</p>
+                <p style="margin-top:5px;font-size:.78rem;">Até 20 arquivos XML · NF-e padrão</p>
+            </div>
+
+            <!-- Client groups -->
+            <div id="clientGroups" style="display:none;">
+                <div class="section-title"><span class="step-badge">2</span> &nbsp;Notas Processadas por Cliente</div>
+                <div id="clientGroupsContent"></div>
+
+                <!-- Destination selector -->
+                <div class="section-title"><span class="step-badge">3</span> &nbsp;Escolher CNPJ Destino para a Coleta</div>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle" style="flex-shrink:0;margin-top:2px"></i>
+                    <span>Selecione apenas <strong>um</strong> destino. A composição da carga incluirá automaticamente os volumes de todos os clientes/notas.</span>
+                </div>
+                <div class="dest-selector" id="destSelector"></div>
+
+                <!-- Composed load preview -->
+                <div id="composedLoadPanel" style="display:none;margin-top:20px;">
+                    <div class="section-title"><span class="step-badge">4</span> &nbsp;Composição da Carga (Consolidada)</div>
+                    <div class="composed-load" id="composedLoadContent"></div>
+                </div>
+
+                <!-- Totals -->
+                <div class="totals-box" id="totalsBox" style="margin-top:20px;">
+                    <div class="totals-title"><i class="fas fa-calculator"></i> Totais Gerais de Todas as Notas</div>
+                    <div class="totals-grid">
+                        <div class="total-card">
+                            <div class="t-label">Volumes</div>
+                            <div class="t-value" id="tv-volumes">0</div>
+                        </div>
+                        <div class="total-card">
+                            <div class="t-label">Peso (kg)</div>
+                            <div class="t-value" id="tv-peso">0,00</div>
+                        </div>
+                        <div class="total-card">
+                            <div class="t-label">Valor</div>
+                            <div class="t-value" id="tv-valor" style="font-size:1rem;">R$ 0,00</div>
+                        </div>
+                        <div class="total-card">
+                            <div class="t-label">Clientes</div>
+                            <div class="t-value" id="tv-clientes">0</div>
+                        </div>
+                        <div class="total-card">
+                            <div class="t-label">Notas</div>
+                            <div class="t-value" id="tv-notas">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Misc XML fields -->
+                <div class="section-title"><span class="step-badge">5</span> &nbsp;Dados da Coleta</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+                    <div>
+                        <label class="form-label">Solicitante</label>
+                        <select class="form-select" id="solicitanteXML">
+                            <option value="Leandro">Leandro</option>
+                            <option value="Samantha">Samantha</option>
+                            <option value="Outro">Outro</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Data da Coleta</label>
+                        <input type="date" class="form-control" id="dataColetaXML">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="form-label">Dimensões do Produto</label>
+                    <div class="dim-group">
+                        <label class="dim-card">
+                            <input type="radio" name="dimensoesXML" value="25x23x30" checked>
+                            <span class="dim-icon"><i class="fas fa-box"></i></span>
+                            25×23×30 cm
+                        </label>
+                        <label class="dim-card">
+                            <input type="radio" name="dimensoesXML" value="26x25x50">
+                            <span class="dim-icon"><i class="fas fa-box-open"></i></span>
+                            26×25×50 cm
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button class="btn btn-secondary" onclick="limparTudoXML()"><i class="fas fa-trash-alt"></i> Limpar Tudo</button>
+                <button class="btn btn-primary" onclick="gerarSaidaXML('whatsapp')"><i class="fab fa-whatsapp"></i> Copiar WhatsApp</button>
+                <button class="btn btn-success" onclick="gerarSaidaXML('pdf')"><i class="fas fa-file-pdf"></i> Gerar PDF</button>
+            </div>
+        </div>
+
+        <!-- ─── ABA MANUAL ─── -->
+        <div class="tab-pane" id="tab-manual">
+            <form id="coletaForm" novalidate>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+                    <div>
+                        <div class="section-title">Remetente</div>
+                        <div class="mb-3">
+                            <label class="form-label">Solicitante</label>
+                            <input type="text" class="form-control" id="solicitante" placeholder="Nome do solicitante" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Razão Social do Remetente</label>
+                            <input type="text" class="form-control" id="razaoSocialRemetente" placeholder="Nome da empresa" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">CNPJ Remetente</label>
+                            <input type="text" class="form-control" id="cnpjRemetente" placeholder="00.000.000/0000-00" maxlength="18" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Endereço da Coleta</label>
+                            <input type="text" class="form-control readonly-field" id="enderecoColeta" value="Rua Alberto Correia Francfort, 113 - Jd. Vista Alegre - Embu das Artes - SP" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Horário de Atendimento</label>
+                            <input type="text" class="form-control readonly-field" id="horarioAtendimento" value="Seg a Sex das 07:15 às 16:00" readonly>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="section-title">Destino</div>
+                        <div class="mb-3">
+                            <label class="form-label">Razão Social do Destino</label>
+                            <input type="text" class="form-control" id="razaoSocialDestino" placeholder="Nome da empresa destino" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">CNPJ Destino</label>
+                            <input type="text" class="form-control" id="cnpjDestino" placeholder="00.000.000/0000-00" maxlength="18" required>
+                        </div>
+                        <div class="section-title" style="margin-top:20px;">Carga</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;" class="mb-3">
+                            <div>
+                                <label class="form-label">Qtd. Volumes</label>
+                                <input type="text" class="form-control" id="quantidadeVolumes" placeholder="0" required>
+                            </div>
+                            <div>
+                                <label class="form-label">Peso (kg)</label>
+                                <input type="text" class="form-control" id="peso" placeholder="0,00" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Dimensões</label>
+                            <div class="dim-group">
+                                <label class="dim-card">
+                                    <input type="radio" name="dimensoes" value="25x23x30" checked>
+                                    <span class="dim-icon"><i class="fas fa-box"></i></span>
+                                    25×23×30 cm
+                                </label>
+                                <label class="dim-card">
+                                    <input type="radio" name="dimensoes" value="26x25x50">
+                                    <span class="dim-icon"><i class="fas fa-box-open"></i></span>
+                                    26×25×50 cm
+                                </label>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Valor da Mercadoria (R$)</label>
+                            <input type="text" class="form-control" id="valorMercadoria" placeholder="0,00" required>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;" class="mb-3">
+                            <div>
+                                <label class="form-label">Data da Coleta</label>
+                                <input type="date" class="form-control" id="dataColeta" required>
+                            </div>
+                            <div>
+                                <label class="form-label">Pagador do Frete</label>
+                                <input type="text" class="form-control readonly-field" id="pagadorFrete" value="67.505.479/0001-99 (Florio Alimentos)" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button type="button" class="btn btn-secondary" onclick="limparFormulario()"><i class="fas fa-eraser"></i> Limpar</button>
+                    <button type="button" class="btn btn-primary" onclick="gerarSaidaManual('whatsapp')"><i class="fab fa-whatsapp"></i> Copiar WhatsApp</button>
+                    <button type="button" class="btn btn-success" onclick="gerarSaidaManual('pdf')"><i class="fas fa-file-pdf"></i> Gerar PDF</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ─── Modal WhatsApp ─── -->
+<div class="modal-overlay" id="modalWA">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h5><i class="fab fa-whatsapp" style="color:#25d366;margin-right:8px"></i>Conteúdo para WhatsApp</h5>
+            <button class="modal-close" onclick="fecharModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="wa-preview" id="waContent"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="fecharModal()">Fechar</button>
+            <button class="btn btn-primary" id="btnCopiarWA" onclick="copiarWA()"><i class="fas fa-copy"></i> Copiar</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════
+//  ESTADO GLOBAL
+// ═══════════════════════════════════════════════════════════
+// clientMap: { cnpjRem: { razaoSocialRem, cnpjRem, notas: [ {cnpjDest, razaoSocialDest, numNota, volumes, peso, valor, arquivo} ] } }
+let clientMap = {};
+let selectedDestCNPJ = '';
+
+// ═══════════════════════════════════════════════════════════
+//  UTILITÁRIOS
+// ═══════════════════════════════════════════════════════════
+function fmtCNPJ(raw) {
+    if (!raw) return '';
+    const d = raw.replace(/\D/g, '');
+    if (d.length === 14) return d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
+    return d;
+}
+function numCNPJ(cnpj) { return (cnpj || '').replace(/\D/g, ''); }
+
+function fmtMoeda(v) {
+    const n = parseFloat(typeof v === 'string' ? v.replace(/\./g, '').replace(',', '.') : v) || 0;
+    return n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fmtPesoXML(raw) {
+    if (!raw) return 0;
+    let v = parseFloat(String(raw).replace(',', '.')) || 0;
+    if (v > 9999) v = v / 1000; // grammas → kg
+    return v;
+}
+function fmtPesoStr(n) { return n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 3 }); }
+function ajustarData(ds) {
+    if (!ds) return '';
+    const d = new Date(ds);
+    const adj = new Date(d.getTime() + d.getTimezoneOffset() * 60000);
+    return adj.toLocaleDateString('pt-BR');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════════════════════════
+function switchTab(id, btn) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  PROCESSAR XMLs
+// ═══════════════════════════════════════════════════════════
+function processarXMLs(files) {
+    if (!files || files.length === 0) return;
+    if (files.length > 20) { alert('Selecione no máximo 20 arquivos.'); return; }
+
+    let processed = 0;
+    for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const parser = new DOMParser();
+                const xml = parser.parseFromString(e.target.result, 'text/xml');
+                if (xml.querySelector('parsererror')) throw new Error('XML inválido');
+
+                // ── extrair campos ──
+                const cnpjNodes = xml.getElementsByTagName('CNPJ');
+                const rawRem = cnpjNodes[0]?.textContent || '';
+                const rawDest = cnpjNodes[1]?.textContent || '';
+                const cnpjRem = fmtCNPJ(rawRem);
+                const cnpjDest = fmtCNPJ(rawDest);
+
+                // Razão Social — tag xNome (primeira = emit, segunda = dest)
+                const xNomeNodes = xml.getElementsByTagName('xNome');
+                const razaoRem = xNomeNodes[0]?.textContent?.trim() || '';
+                const razaoDest = xNomeNodes[1]?.textContent?.trim() || '';
+
+                const numNota = xml.getElementsByTagName('nNF')[0]?.textContent || '';
+                const qVol = parseInt(xml.getElementsByTagName('qVol')[0]?.textContent || '0') || 0;
+                const pesoRaw = xml.getElementsByTagName('pesoB')[0]?.textContent || '0';
+                const peso = fmtPesoXML(pesoRaw);
+                const valor = parseFloat(xml.getElementsByTagName('vNF')[0]?.textContent || '0') || 0;
+
+                const keyRem = numCNPJ(rawRem);
+
+                if (!clientMap[keyRem]) {
+                    clientMap[keyRem] = { razaoSocialRem: razaoRem, cnpjRem: cnpjRem, notas: [] };
+                } else if (razaoRem && !clientMap[keyRem].razaoSocialRem) {
+                    clientMap[keyRem].razaoSocialRem = razaoRem;
+                }
+
+                // Evitar duplicata por arquivo
+                const jaExiste = clientMap[keyRem].notas.some(n => n.arquivo === file.name && n.numNota === numNota);
+                if (!jaExiste) {
+                    clientMap[keyRem].notas.push({
+                        cnpjDest, razaoSocialDest: razaoDest,
+                        numNota, volumes: qVol, peso, valor, arquivo: file.name
+                    });
+                }
+
+                processed++;
+                if (processed === files.length) renderClientGroups();
+
+            } catch (err) {
+                console.error(err);
+                alert(`Erro ao processar "${file.name}".`);
+                processed++;
+                if (processed === files.length) renderClientGroups();
+            }
+        };
+        reader.readAsText(file);
+    }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RENDERIZAR GRUPOS DE CLIENTES
+// ═══════════════════════════════════════════════════════════
+function renderClientGroups() {
+    const keys = Object.keys(clientMap);
+    if (keys.length === 0) return;
+
+    document.getElementById('clientGroups').style.display = 'block';
+
+    // ── grupos ──
+    const content = document.getElementById('clientGroupsContent');
+    content.innerHTML = '';
+
+    keys.forEach(key => {
+        const c = clientMap[key];
+        const totalVol = c.notas.reduce((s, n) => s + n.volumes, 0);
+        const totalPeso = c.notas.reduce((s, n) => s + n.peso, 0);
+        const totalValor = c.notas.reduce((s, n) => s + n.valor, 0);
+
+        const div = document.createElement('div');
+        div.className = 'client-group fade-in';
+        div.innerHTML = `
+            <div class="client-group-header">
+                <div class="client-name">
+                    <i class="fas fa-building" style="color:var(--primary)"></i>
+                    ${c.razaoSocialRem || 'Remetente'} &nbsp;
+                    <span class="badge badge-blue">${c.notas.length} nota${c.notas.length > 1 ? 's' : ''}</span>
+                </div>
+                <span class="client-meta">${c.cnpjRem}</span>
+            </div>
+            <div class="client-group-body">
+                ${c.notas.map((n, idx) => `
+                    <div class="note-item">
+                        <div class="note-info">
+                            <div class="note-num">NF ${n.numNota || 'N/A'}</div>
+                            <div class="note-details">
+                                <span><i class="fas fa-boxes"></i> ${n.volumes} vol.</span>
+                                <span><i class="fas fa-weight-hanging"></i> ${fmtPesoStr(n.peso)} kg</span>
+                                <span><i class="fas fa-dollar-sign"></i> R$ ${fmtMoeda(n.valor)}</span>
+                                <span><i class="fas fa-arrow-right"></i> ${n.cnpjDest}</span>
+                            </div>
+                        </div>
+                        <button class="note-remove" onclick="removerNota('${key}', ${idx})" title="Remover nota"><i class="fas fa-times"></i></button>
+                    </div>
+                `).join('')}
+                <div style="display:flex;gap:20px;padding:8px 4px 0;font-size:.82rem;color:var(--text-3);border-top:1px dashed var(--border);margin-top:4px;">
+                    <span>Total: <strong>${totalVol} vol.</strong></span>
+                    <span><strong>${fmtPesoStr(totalPeso)} kg</strong></span>
+                    <span><strong>R$ ${fmtMoeda(totalValor)}</strong></span>
+                </div>
+            </div>
+        `;
+        content.appendChild(div);
+    });
+
+    // ── destinos disponíveis (distintos) ──
+    const destMap = {}; // cnpjDest → razaoSocialDest
+    Object.values(clientMap).forEach(c => {
+        c.notas.forEach(n => {
+            if (n.cnpjDest) destMap[n.cnpjDest] = n.razaoSocialDest || '';
+        });
+    });
+
+    const destSel = document.getElementById('destSelector');
+    destSel.innerHTML = '';
+    Object.entries(destMap).forEach(([cnpj, razao], i) => {
+        const id = 'dest_' + i;
+        const opt = document.createElement('label');
+        opt.className = 'dest-option';
+        opt.htmlFor = id;
+        opt.innerHTML = `
+            <input type="radio" name="destRadio" id="${id}" value="${cnpj}" onchange="selecionarDestino('${cnpj}')">
+            <div class="dest-check"></div>
+            <div>
+                <div class="dest-cnpj">${cnpj}</div>
+                ${razao ? `<div class="dest-name">${razao}</div>` : ''}
+            </div>
+        `;
+        destSel.appendChild(opt);
+        // Auto-select se só tiver um
+        if (Object.keys(destMap).length === 1) {
+            opt.querySelector('input').checked = true;
+            selecionarDestino(cnpj);
+        }
+    });
+
+    atualizarTotais();
+}
+
+function selecionarDestino(cnpj) {
+    selectedDestCNPJ = cnpj;
+    renderComposedLoad();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  COMPOSIÇÃO DA CARGA
+// ═══════════════════════════════════════════════════════════
+function renderComposedLoad() {
+    const panel = document.getElementById('composedLoadPanel');
+    const content = document.getElementById('composedLoadContent');
+    if (!selectedDestCNPJ) { panel.style.display = 'none'; return; }
+
+    panel.style.display = 'block';
+    panel.classList.add('fade-in');
+
+    let html = '';
+    let grandTotalVol = 0, grandTotalPeso = 0, grandTotalValor = 0;
+
+    Object.values(clientMap).forEach(c => {
+        const cVol = c.notas.reduce((s, n) => s + n.volumes, 0);
+        const cPeso = c.notas.reduce((s, n) => s + n.peso, 0);
+        const cValor = c.notas.reduce((s, n) => s + n.valor, 0);
+        grandTotalVol += cVol;
+        grandTotalPeso += cPeso;
+        grandTotalValor += cValor;
+
+        const nomes = c.notas.map(n => `NF ${n.numNota || 'N/A'}`).join(', ');
+        html += `
+            <div class="cl-row">
+                <span class="cl-key">${c.razaoSocialRem || c.cnpjRem} <small style="opacity:.6">(${nomes})</small></span>
+                <span class="cl-val">${cVol} vol. · ${fmtPesoStr(cPeso)} kg · R$ ${fmtMoeda(cValor)}</span>
+            </div>
+        `;
+    });
+
+    html += `
+        <div class="cl-total-row">
+            <span class="cl-total-key"><i class="fas fa-sigma"></i> Total Geral</span>
+            <span class="cl-total-val">${grandTotalVol} vol. · ${fmtPesoStr(grandTotalPeso)} kg · R$ ${fmtMoeda(grandTotalValor)}</span>
+        </div>
+    `;
+    html = `<div class="cl-title"><i class="fas fa-layer-group"></i> Composição da Carga → Destino: <strong>${selectedDestCNPJ}</strong></div>` + html;
+    content.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TOTAIS
+// ═══════════════════════════════════════════════════════════
+function atualizarTotais() {
+    let totVol = 0, totPeso = 0, totValor = 0, totClientes = 0, totNotas = 0;
+    Object.values(clientMap).forEach(c => {
+        totClientes++;
+        c.notas.forEach(n => { totVol += n.volumes; totPeso += n.peso; totValor += n.valor; totNotas++; });
+    });
+    document.getElementById('tv-volumes').textContent = totVol;
+    document.getElementById('tv-peso').textContent = fmtPesoStr(totPeso);
+    document.getElementById('tv-valor').textContent = 'R$ ' + fmtMoeda(totValor);
+    document.getElementById('tv-clientes').textContent = totClientes;
+    document.getElementById('tv-notas').textContent = totNotas;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  REMOVER NOTA
+// ═══════════════════════════════════════════════════════════
+function removerNota(key, idx) {
+    clientMap[key].notas.splice(idx, 1);
+    if (clientMap[key].notas.length === 0) delete clientMap[key];
+    if (Object.keys(clientMap).length === 0) { limparTudoXML(); return; }
+    renderClientGroups();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  LIMPAR
+// ═══════════════════════════════════════════════════════════
+function limparTudoXML() {
+    clientMap = {};
+    selectedDestCNPJ = '';
+    document.getElementById('arquivoXML').value = '';
+    document.getElementById('clientGroups').style.display = 'none';
+    document.getElementById('clientGroupsContent').innerHTML = '';
+    document.getElementById('destSelector').innerHTML = '';
+    document.getElementById('composedLoadPanel').style.display = 'none';
+}
+function limparFormulario() {
+    document.getElementById('coletaForm').reset();
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('dataColeta').value = today;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  GERAR SAÍDA XML
+// ═══════════════════════════════════════════════════════════
+function montarTextoXML() {
+    if (Object.keys(clientMap).length === 0) { alert('Nenhum XML processado.'); return null; }
+    if (!selectedDestCNPJ) { alert('Escolha o CNPJ Destino antes de gerar.'); return null; }
+
+    const solicitante = document.getElementById('solicitanteXML').value;
+    const dataColeta = ajustarData(document.getElementById('dataColetaXML').value);
+    const dimensoes = document.querySelector('input[name="dimensoesXML"]:checked').value;
+
+    let totVol = 0, totPeso = 0, totValor = 0;
+    const clientesList = [];
+    Object.values(clientMap).forEach(c => {
+        let cVol = 0, cPeso = 0, cValor = 0;
+        c.notas.forEach(n => { cVol += n.volumes; cPeso += n.peso; cValor += n.valor; });
+        totVol += cVol; totPeso += cPeso; totValor += cValor;
+        clientesList.push({ razao: c.razaoSocialRem || c.cnpjRem, cnpj: c.cnpjRem, notas: c.notas, cVol, cPeso, cValor });
+    });
+
+    // encontrar razão social do destino
+    let razaoDest = '';
+    outer: for (const c of Object.values(clientMap)) {
+        for (const n of c.notas) {
+            if (n.cnpjDest === selectedDestCNPJ) { razaoDest = n.razaoSocialDest; break outer; }
+        }
+    }
+
+    let texto = `*SOLICITAÇÃO DE COLETA*\n`;
+    texto += `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    texto += `*Solicitante:* ${solicitante}\n`;
+    texto += `*Endereço de Coleta:* Rua Alberto Correia Francfort, 113 - Jd. Vista Alegre - Embu das Artes - SP\n`;
+    texto += `*Horário:* Seg a Sex das 07:15 às 16:00\n`;
+    texto += `*Data da Coleta:* ${dataColeta}\n`;
+    texto += `*Pagador do Frete:* 67.505.479/0001-99 (Florio Alimentos)\n\n`;
+
+    texto += `*DESTINO DA COLETA*\n`;
+    texto += `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    texto += `*CNPJ Destino:* ${selectedDestCNPJ}\n`;
+    if (razaoDest) texto += `*Razão Social:* ${razaoDest}\n`;
+    texto += `\n`;
+
+    texto += `*COMPOSIÇÃO DA CARGA*\n`;
+    texto += `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    clientesList.forEach(cl => {
+        texto += `*${cl.razao}* (${cl.cnpj})\n`;
+        cl.notas.forEach(n => {
+            texto += `  • NF ${n.numNota || 'N/A'}: ${n.volumes} vol. — ${fmtPesoStr(n.peso)} kg — R$ ${fmtMoeda(n.valor)}\n`;
+        });
+        texto += `  Subtotal: ${cl.cVol} volumes, ${fmtPesoStr(cl.cPeso)} kg, R$ ${fmtMoeda(cl.cValor)}\n\n`;
+    });
+
+    texto += `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    texto += `*TOTAL GERAL*\n`;
+    texto += `*Volumes:* ${totVol}\n`;
+    texto += `*Peso:* ${fmtPesoStr(totPeso)} kg\n`;
+    texto += `*Valor Total:* R$ ${fmtMoeda(totValor)}\n`;
+    texto += `*Dimensões:* ${dimensoes}\n`;
+
+    return { texto, totVol, totPeso, totValor, solicitante, dataColeta, dimensoes, razaoDest, clientesList };
+}
+
+function gerarSaidaXML(tipo) {
+    const d = montarTextoXML();
+    if (!d) return;
+    if (tipo === 'whatsapp') {
+        document.getElementById('waContent').textContent = d.texto;
+        document.getElementById('modalWA').classList.add('show');
+    } else {
+        gerarPDFXML(d);
+    }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  PDF XML
+// ═══════════════════════════════════════════════════════════
+function gerarPDFXML(d) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.setFont('helvetica');
+
+    // cabeçalho
+    doc.setFillColor(26, 86, 219);
+    doc.rect(0, 0, 210, 28, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(14); doc.setFont('helvetica', 'bold');
+    doc.text('SOLICITAÇÃO DE COLETA', 105, 13, { align: 'center' });
+    doc.setFontSize(9); doc.setFont('helvetica', 'normal');
+    doc.text('Florio Alimentos — Sistema de Coleta', 105, 21, { align: 'center' });
+
+    let y = 38;
+    doc.setTextColor(30, 30, 30);
+
+    const linha = (label, valor, color) => {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9); doc.setTextColor(80, 80, 80);
+        doc.text(label.toUpperCase(), 20, y);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10); doc.setTextColor(30, 30, 30);
+        const lines = doc.splitTextToSize(String(valor), 130);
+        doc.text(lines, 75, y);
+        y += Math.max(7, lines.length * 6);
+    };
+
+    const secao = (titulo) => {
+        y += 4;
+        doc.setFillColor(232, 240, 254);
+        doc.rect(15, y - 4, 180, 9, 'F');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(26, 86, 219);
+        doc.text(titulo, 20, y + 1);
+        y += 10;
+        doc.setTextColor(30, 30, 30);
+    };
+
+    secao('DADOS DA COLETA');
+    linha('Solicitante', d.solicitante);
+    linha('Endereço Coleta', 'Rua Alberto Correia Francfort, 113 - Jd. Vista Alegre - Embu das Artes - SP');
+    linha('Horário', 'Seg a Sex das 07:15 às 16:00');
+    linha('Data da Coleta', d.dataColeta);
+    linha('Pagador Frete', '67.505.479/0001-99 (Florio Alimentos)');
+
+    secao('DESTINO');
+    linha('CNPJ Destino', selectedDestCNPJ);
+    if (d.razaoDest) linha('Razão Social', d.razaoDest);
+
+    secao('COMPOSIÇÃO DA CARGA');
+    d.clientesList.forEach(cl => {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(26, 86, 219);
+        doc.text(`${cl.razao} (${cl.cnpj})`, 20, y); y += 7;
+        cl.notas.forEach(n => {
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(60, 60, 60);
+            doc.text(`NF ${n.numNota || 'N/A'}: ${n.volumes} vol. — ${fmtPesoStr(n.peso)} kg — R$ ${fmtMoeda(n.valor)}`, 26, y); y += 6;
+            if (y > 260) { doc.addPage(); y = 20; }
+        });
+        doc.setFont('helvetica', 'bold'); doc.setTextColor(30, 30, 30);
+        doc.text(`Subtotal: ${cl.cVol} vol. — ${fmtPesoStr(cl.cPeso)} kg — R$ ${fmtMoeda(cl.cValor)}`, 26, y); y += 8;
+    });
+
+    secao('TOTAL GERAL');
+    linha('Volumes Totais', String(d.totVol));
+    linha('Peso Total', `${fmtPesoStr(d.totPeso)} kg`);
+    linha('Valor Total', `R$ ${fmtMoeda(d.totValor)}`);
+    linha('Dimensões', d.dimensoes);
+
+    doc.setFontSize(8); doc.setTextColor(150, 150, 150); doc.setFont('helvetica', 'normal');
+    doc.text('Gerado em ' + new Date().toLocaleDateString('pt-BR') + ' às ' + new Date().toLocaleTimeString('pt-BR'), 105, 285, { align: 'center' });
+
+    doc.save('Solicitacao_Coleta.pdf');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  GERAR SAÍDA MANUAL
+// ═══════════════════════════════════════════════════════════
+function gerarSaidaManual(tipo) {
+    const form = document.getElementById('coletaForm');
+    let ok = true;
+    form.querySelectorAll('[required]').forEach(el => {
+        if (!el.value.trim()) { el.style.borderColor = 'var(--danger)'; ok = false; }
+        else el.style.borderColor = '';
+    });
+    if (!ok) { alert('Preencha todos os campos obrigatórios.'); return; }
+
+    const dados = {
+        solicitante: document.getElementById('solicitante').value,
+        razaoRem: document.getElementById('razaoSocialRemetente').value,
+        cnpjRem: document.getElementById('cnpjRemetente').value,
+        endColeta: document.getElementById('enderecoColeta').value,
+        razaoDest: document.getElementById('razaoSocialDestino').value,
+        cnpjDest: document.getElementById('cnpjDestino').value,
+        volumes: document.getElementById('quantidadeVolumes').value,
+        peso: document.getElementById('peso').value,
+        dimensoes: document.querySelector('input[name="dimensoes"]:checked').value,
+        valor: document.getElementById('valorMercadoria').value,
+        horario: document.getElementById('horarioAtendimento').value,
+        dataColeta: ajustarData(document.getElementById('dataColeta').value),
+        pagadorFrete: document.getElementById('pagadorFrete').value,
+    };
+
+    const texto = `*SOLICITAÇÃO DE COLETA*
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*Solicitante:* ${dados.solicitante}
+
+*REMETENTE*
+*Razão Social:* ${dados.razaoRem}
+*CNPJ:* ${dados.cnpjRem}
+*Endereço de Coleta:* ${dados.endColeta}
+*Horário:* ${dados.horario}
+
+*DESTINO*
+*Razão Social:* ${dados.razaoDest}
+*CNPJ:* ${dados.cnpjDest}
+
+*CARGA*
+*Quantidade de Volumes:* ${dados.volumes}
+*Peso:* ${dados.peso} kg
+*Dimensões:* ${dados.dimensoes}
+*Valor da Mercadoria:* R$ ${dados.valor}
+
+*Data da Coleta:* ${dados.dataColeta}
+*Pagador do Frete:* ${dados.pagadorFrete}`;
+
+    if (tipo === 'whatsapp') {
+        document.getElementById('waContent').textContent = texto;
+        document.getElementById('modalWA').classList.add('show');
+    } else {
+        gerarPDFManual(dados, texto);
+    }
+}
+
+function gerarPDFManual(d, texto) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.setFont('helvetica');
+
+    doc.setFillColor(26, 86, 219);
+    doc.rect(0, 0, 210, 28, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(14); doc.setFont('helvetica', 'bold');
+    doc.text('SOLICITAÇÃO DE COLETA', 105, 13, { align: 'center' });
+    doc.setFontSize(9); doc.setFont('helvetica', 'normal');
+    doc.text('Florio Alimentos — Sistema de Coleta', 105, 21, { align: 'center' });
+
+    let y = 38;
+    doc.setTextColor(30, 30, 30);
+
+    const linha = (label, valor) => {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(80, 80, 80);
+        doc.text(label.toUpperCase(), 20, y);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(30, 30, 30);
+        const lines = doc.splitTextToSize(String(valor || ''), 130);
+        doc.text(lines, 75, y);
+        y += Math.max(7, lines.length * 6);
+    };
+
+    const secao = (titulo) => {
+        y += 3;
+        doc.setFillColor(232, 240, 254);
+        doc.rect(15, y - 4, 180, 9, 'F');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(26, 86, 219);
+        doc.text(titulo, 20, y + 1);
+        y += 10; doc.setTextColor(30, 30, 30);
+    };
+
+    secao('DADOS GERAIS');
+    linha('Solicitante', d.solicitante);
+    linha('Data da Coleta', d.dataColeta);
+    linha('Horário', d.horario);
+
+    secao('REMETENTE');
+    linha('Razão Social', d.razaoRem);
+    linha('CNPJ', d.cnpjRem);
+    linha('Endereço', d.endColeta);
+
+    secao('DESTINO');
+    linha('Razão Social', d.razaoDest);
+    linha('CNPJ', d.cnpjDest);
+
+    secao('CARGA');
+    linha('Volumes', d.volumes);
+    linha('Peso', `${d.peso} kg`);
+    linha('Dimensões', d.dimensoes);
+    linha('Valor', `R$ ${d.valor}`);
+    linha('Pagador Frete', d.pagadorFrete);
+
+    doc.setFontSize(8); doc.setTextColor(150, 150, 150); doc.setFont('helvetica', 'normal');
+    doc.text('Gerado em ' + new Date().toLocaleDateString('pt-BR') + ' às ' + new Date().toLocaleTimeString('pt-BR'), 105, 285, { align: 'center' });
+    doc.save('Solicitacao_Coleta.pdf');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MODAL
+// ═══════════════════════════════════════════════════════════
+function fecharModal() { document.getElementById('modalWA').classList.remove('show'); }
+function copiarWA() {
+    const txt = document.getElementById('waContent').textContent;
+    navigator.clipboard.writeText(txt).then(() => {
+        const btn = document.getElementById('btnCopiarWA');
+        btn.innerHTML = '<i class="fas fa-check"></i> Copiado!';
+        btn.style.background = 'var(--success)';
+        setTimeout(() => {
+            btn.innerHTML = '<i class="fas fa-copy"></i> Copiar';
+            btn.style.background = '';
+        }, 2000);
+    }).catch(() => alert('Erro ao copiar. Copie manualmente.'));
+}
+document.getElementById('modalWA').addEventListener('click', function(e) {
+    if (e.target === this) fecharModal();
+});
+
+// ═══════════════════════════════════════════════════════════
+//  MÁSCARAS MANUAL
+// ═══════════════════════════════════════════════════════════
+function mascaraCNPJ(el) {
+    el.addEventListener('input', function() {
+        let v = this.value.replace(/\D/g, '');
+        if (v.length > 2) v = v.slice(0,2) + '.' + v.slice(2);
+        if (v.length > 6) v = v.slice(0,6) + '.' + v.slice(6);
+        if (v.length > 10) v = v.slice(0,10) + '/' + v.slice(10);
+        if (v.length > 15) v = v.slice(0,15) + '-' + v.slice(15,17);
+        this.value = v;
+    });
+}
+mascaraCNPJ(document.getElementById('cnpjRemetente'));
+mascaraCNPJ(document.getElementById('cnpjDestino'));
+
+document.getElementById('valorMercadoria').addEventListener('input', function() {
+    let v = this.value.replace(/\D/g, '');
+    v = (parseInt(v || '0') / 100).toFixed(2).replace('.', ',').replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
+    this.value = v;
+});
+document.getElementById('peso').addEventListener('input', function() {
+    let v = this.value.replace(/\D/g, '');
+    v = (parseInt(v || '0') / 100).toFixed(2).replace('.', ',');
+    this.value = v;
+});
+
+// ═══════════════════════════════════════════════════════════
+//  DRAG & DROP
+// ═══════════════════════════════════════════════════════════
+const uploadArea = document.getElementById('uploadArea');
+uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+uploadArea.addEventListener('drop', e => {
+    e.preventDefault(); uploadArea.classList.remove('drag-over');
+    if (e.dataTransfer.files.length) processarXMLs(e.dataTransfer.files);
+});
+
+// ═══════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════
+window.addEventListener('load', () => {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('dataColeta').value = today;
+    document.getElementById('dataColetaXML').value = today;
+});
+</script>
+</body>
+</html>
